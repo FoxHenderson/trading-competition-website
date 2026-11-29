@@ -1,0 +1,3 @@
+# List only additional third-party packages imported by YOUR strategy, with versions.
+# The default examplealgo.py needs no additional packages.
+# datamodel.py comes from the simulator; do not install it from PyPI.

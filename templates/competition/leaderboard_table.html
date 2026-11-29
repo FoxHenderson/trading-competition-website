@@ -1,0 +1,3 @@
+{% if rows %}
+<div class="table-wrap" role="region" aria-label="Leaderboard results" tabindex="0"><table><thead><tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col" class="number">Score</th></tr></thead><tbody>{% for row in rows %}<tr><td><span class="rank">{{ '%02d'|format(row.rank) }}</span></td><td class="team-name"><a href="{{ url('teams/' ~ row.team_id ~ '/') }}">{{ row.team_name }}</a></td><td class="number score">{{ row.score }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty"><h3>Results coming soon</h3></div>{% endif %}

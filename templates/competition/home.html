@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}{% if selected_round != 'overall' %}{{ leaderboard_title }} standings · {% endif %}{{ site_settings.title }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-content"><h1>{{ site_settings.title }}</h1><div class="prose intro">{{ site_settings.description|linebreaks }}</div>
+  <div class="actions">{% if current_round %}<a class="button" href="{{ url('rounds/' ~ current_round.slug ~ '/') }}">View current round</a>{% else %}<a class="button" href="{{ url('rounds/') }}">Explore the rounds</a>{% endif %}<a class="button secondary" href="{{ url('documentation/') }}">Get started</a></div></div>
+  <div class="sponsor"><span>Sponsored by</span><div class="sponsor-logo"><img src="{{ url('static/images/jane-street-logo.svg') }}" alt="Jane Street" width="314" height="87"></div></div>
+</section>
+<section class="card" id="leaderboard">
+  <div class="section-heading"><div><p class="eyebrow">Competition standings</p><h2>{{ leaderboard_title }} leaderboard</h2></div>{% if rows %}<a href="{{ url('results/' ~ selected_round ~ '.csv') }}" download>Download results CSV</a>{% endif %}</div>
+  <nav class="standings-nav" aria-label="Leaderboard standings">
+    <a href="{{ url() }}#leaderboard" {% if selected_round == 'overall' %}aria-current="page"{% endif %}>Overall</a>
+    {% for round in leaderboard_rounds %}<a href="{{ url('leaderboards/' ~ round.slug ~ '/') }}#leaderboard" {% if selected_round == round.slug %}aria-current="page"{% endif %}>{{ round.title }}</a>{% endfor %}
+  </nav>
+  {% if rows %}<p class="muted small-text">Higher scores rank first. Tied scores share a rank.</p>{% endif %}
+  {% include 'competition/leaderboard_table.html' %}
+</section>
+{% endblock %}

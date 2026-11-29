@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}{{ round.title }} · {{ site_settings.title }}{% endblock %}
+{% block scripts %}<script src="{{ url('static/countdown.js') }}" defer></script>{% endblock %}
+{% block content %}
+<a class="back" href="{{ url('rounds/') }}">All rounds</a>
+<div class="page-heading"><div class="section-heading"><div><p class="eyebrow">The competition</p><h1>{{ round.title }}</h1></div><span class="badge {{ round.state }}">{{ round.state_label }}</span></div>{% include 'competition/includes/round_schedule.html' %}</div>
+{% if round.state != 'unreleased' %}
+<div class="two-columns">
+  <section class="card"><h2>Round brief</h2><div class="prose">{{ (round.description or 'The organisers have not added the round brief yet.')|linebreaks }}</div></section>
+  <section class="card"><h2>Datasets</h2><ul class="file-list">{% for dataset in round.datasets %}<li><div><strong>{{ dataset.title }}</strong><span class="muted small-text">{{ dataset.filename }}</span></div><a class="button secondary small" href="{{ dataset.url }}" download>Download</a></li>{% else %}<li class="muted">No datasets have been published yet.</li>{% endfor %}</ul><a href="{{ url('documentation/') }}#datasets">Read the data setup guide</a></section>
+</div>
+<section class="card" id="round-faqs"><h2>Round FAQs</h2>
+  {% for faq in round.faqs %}<details><summary class="break">{{ faq.question }}</summary><div class="prose">{{ faq.answer|linebreaks }}</div></details>{% else %}<p class="muted">No FAQs have been added for this round yet.</p>{% endfor %}
+</section>
+<section class="card"><div class="section-heading"><h2>Round leaderboard</h2><a href="{{ url('leaderboards/' ~ round.slug ~ '/') }}#leaderboard">View standings</a></div>{% include 'competition/leaderboard_table.html' %}</section>
+{% else %}<section class="card empty"><h2>This round hasn’t opened yet</h2><p>The brief, datasets, and FAQs will be published here when the round is ready.</p><a href="{{ url('documentation/') }}">Read the documentation while you wait</a></section>{% endif %}
+{% endblock %}

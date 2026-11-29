@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Documentation · {{ site_settings.title }}{% endblock %}
+{% block content %}
+<h1 class="sr-only">Documentation</h1>
+<nav class="guide-nav card" aria-label="Documentation sections"><a href="#setup">1. Setup</a><a href="#datasets">2. Data</a><a href="#first-run">3. Run</a><a href="#strategy">4. Strategy</a><a href="#submit">5. Submit</a><a href="#troubleshooting">Help</a><a href="#faq">FAQs</a></nav>
+<div class="participant-guide">
+  {% include 'competition/includes/simulator_guide.html' %}
+  {% if site_settings.documentation %}<section class="card" id="organiser-notes"><h2>Organiser notes</h2><div class="prose">{{ site_settings.documentation|linebreaks }}</div></section>{% endif %}
+  <section class="card" id="faq"><h2>Frequently asked questions</h2>{% for faq in faqs %}<details><summary>{{ faq.question }}</summary><div class="prose">{% if faq.link_path is defined %}<p><a href="{{ url(faq.link_path) }}">{{ faq.answer }}</a></p>{% else %}{{ faq.answer|linebreaks }}{% endif %}</div></details>{% else %}<p class="muted">Additional FAQs will be published here.</p>{% endfor %}</section>
+</div>
+{% endblock %}

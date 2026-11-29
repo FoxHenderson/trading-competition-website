@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site_settings.title }}{% endblock %}</title>
+  <meta name="description" content="DUFS Quant Fund annual trading competition: round briefs, datasets, documentation, and results.">
+  <link rel="icon" type="image/svg+xml" href="{{ url('static/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url('static/app.css') }}">
+  {% block scripts %}{% endblock %}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell nav-row">
+      <a class="brand" href="{{ url() }}" aria-label="DUFS Quant Fund home"><img class="brand-logo" src="{{ url('static/images/dufs-quant-fund-logo.png') }}" alt="DUFS Quant Fund" width="1828" height="860"></a>
+      <nav aria-label="Main navigation">
+        <a href="{{ url() }}#leaderboard">Leaderboard</a>
+        <a href="{{ url('rounds/') }}">Rounds</a>
+        {% if current_round %}<a href="{{ url('rounds/' ~ current_round.slug ~ '/') }}">Current round</a>{% endif %}
+        <a href="{{ url('documentation/') }}">Documentation</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell main">{% block content %}{% endblock %}</main>
+  <footer class="shell footer"><span>{{ site_settings.title }}</span></footer>
+</body>
+</html>

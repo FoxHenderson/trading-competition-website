@@ -1,0 +1,24 @@
+{
+  "title": "DUFS Quant Fund annual trading competition",
+  "documentation": "",
+  "description": "Develop your trading strategies and compete across a series of rounds. Explore the round briefs, download the data, and follow the results here.",
+  "faqs": [
+    {
+      "question": "Where can we find the current round?",
+      "answer": "Go to the Rounds page.",
+      "link_path": "rounds/"
+    },
+    {
+      "question": "How are strategies scored?",
+      "answer": "Strategies are run on unseen market data designed using the same methodology as the provided sample data."
+    },
+    {
+      "question": "What language and strategy interface should we use?",
+      "answer": "Use Python and Trader.run(self, state), returning a flat list of Order objects. Use FX mode only when the round specifically mentions it, otherwise it will not work."
+    },
+    {
+      "question": "How should we package a strategy?",
+      "answer": "Put all your strategy code in one Python (.py) file, zip it, and email the ZIP to tsls95@durham.ac.uk. Include your team name in the email."
+    }
+  ]
+}

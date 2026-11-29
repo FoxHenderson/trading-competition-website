@@ -1,0 +1,9 @@
+{% if round.opens_at or round.deadline %}
+<div class="round-schedule">
+  {% if show_dates|default(true) %}
+    {% if round.opens_at %}<p><span>Opens</span><time datetime="{{ round.opens_at }}">{{ round.opens_at_label }}</time></p>{% endif %}
+    {% if round.deadline %}<p><span>Ends</span><time datetime="{{ round.deadline }}">{{ round.deadline_label }}</time></p>{% endif %}
+  {% endif %}
+  <span class="round-countdown" data-opens-at="{{ round.opens_at }}" data-ends-at="{{ round.deadline }}" data-round-state="{{ round.state }}" role="timer" aria-live="off" hidden></span>
+</div>
+{% endif %}

@@ -1,0 +1,74 @@
+<section class="card" id="how-it-works">
+  <h2>How it works</h2>
+  <p>Put your coding and trading ideas to the test in the DUFS Quant Fund trading competition. Compete across four rounds, building Python strategies to trade simulated markets and climb the leaderboard. Enter solo or in a team of up to four. You may only be a member of one team at a time. For each round, read the brief, explore the sample data, and test your strategy locally in the simulator. Email your submission before the round closes. Strategies are scored on unseen market data designed using the same methodology as the samples, with results published on the leaderboard.</p>
+  <p><a href="{{ simulator_url }}">Simulator on GitHub</a></p>
+</section>
+<section class="card" id="setup">
+  <h2>1. Setup</h2>
+  <ol>
+    <li>Install <a href="https://www.python.org/downloads/">Python 3.11</a>.</li>
+    <li><a href="{{ simulator_download_url }}">Download the latest simulator ZIP</a> and extract it, or clone the repository:</li>
+  </ol>
+  <pre><code>git clone {{ simulator_url }}.git
+cd {{ simulator_repo_name }}</code></pre>
+  <p>Open a terminal beside <code>main.py</code>. Install the repository's dependencies:</p>
+  <h3 class="command-label">Windows PowerShell</h3>
+  <pre><code>py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt</code></pre>
+  <h3 class="command-label">macOS / Linux</h3>
+  <pre><code>python3.11 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt</code></pre>
+  <p class="muted small-text">Commands below use Windows paths. On macOS/Linux, replace <code>.\.venv\Scripts\python.exe</code> with <code>.venv/bin/python</code>.</p>
+</section>
+<section class="card" id="datasets">
+  <h2>2. Get the round data</h2>
+  <p><strong>Round data will be added to <code>Data/</code> in the repository when each round starts.</strong> You can also download the data from the respective round pages.</p>
+  <p>At release, run <code>git pull --ff-only</code>, or download the latest ZIP and copy its <code>Data</code> folder into your working copy.</p>
+  <p>Keep each main CSV beside its matching <code>_bots.csv</code>. The examples below use <code>Data/prices.csv</code> and <code>Data/prices_bots.csv</code>; replace these with the released filenames.</p>
+</section>
+<section class="card" id="first-run">
+  <h2>3. Run a backtest</h2>
+  <p>Copy <code>examplealgo.py</code> to <code>my_strategy.py</code>. Once data is released:</p>
+  <pre><code>.\.venv\Scripts\python.exe main.py --round "Data/prices.csv" --algo my_strategy.py</code></pre>
+  <p>The simulator prints final PnL and opens charts. Always pass <code>--round</code>; the default path points to an old data location.</p>
+  <details><summary>FX mode</summary>
+    <div class="prose"><p>Use FX mode only when the round specifically mentions it, otherwise it will not work. Start from <code>examplefxalgo.py</code> and add <code>--fx</code>:</p>
+    <pre><code>.\.venv\Scripts\python.exe main.py --round "Data/prices.csv" --algo my_strategy.py --fx</code></pre></div>
+  </details>
+</section>
+<section class="card" id="strategy">
+  <h2>4. Write your strategy</h2>
+  <p>Keep a <code>Trader</code> class with <code>run(self, state)</code>. Return a flat list of <code>Order(product, price, quantity)</code>; positive quantities buy, negative quantities sell.</p>
+  <pre><code>from datamodel import Order
+
+class Trader:
+    def run(self, state):
+        orders = []
+        # Add your trading logic here.
+        return orders</code></pre>
+  <ul>
+    <li><code>state.products</code>: available product names.</li>
+    <li><code>state.orderbook[product]["BUY"]</code> / <code>["SELL"]</code>: price-to-quantity dictionaries.</li>
+    <li><code>state.positions</code> and <code>state.pos_limit</code>: current holdings and limits.</li>
+  </ul>
+  <p>Use positive integer prices and nonzero integer quantities. The same Trader instance persists, so store history on <code>self</code>. A strategy returning <code>[]</code> makes no trades.</p>
+</section>
+<section class="card" id="submit">
+  <h2>5. Submit your strategy</h2>
+  <p>Put all your strategy code in one Python (<code>.py</code>) file and zip it. Email the ZIP to <a href="mailto:tsls95@durham.ac.uk">tsls95@durham.ac.uk</a>, and include your team name in the email.</p>
+  <details><summary>Optional starter and ZIP helper</summary><div class="prose">
+    <p><a href="{{ boilerplate_url }}" download>Download boilerplate</a> and extract it beside <code>main.py</code>. Keep all your strategy code in <code>strategy/examplealgo.py</code>, then test and package it:</p>
+    <pre><code>.\.venv\Scripts\python.exe main.py --round "Data/prices.csv" --algo strategy/examplealgo.py
+.\.venv\Scripts\python.exe strategy/package_submission.py</code></pre>
+    <p>The helper writes <code>strategy/submission.zip</code> containing only <code>examplealgo.py</code>. Add <code>--fx</code> to the backtest only when the round specifies it.</p>
+  </div></details>
+</section>
+<section class="card" id="troubleshooting">
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>No data yet:</strong> wait for the round's release in <code>Data/</code>.</li>
+    <li><strong>File not found:</strong> run beside <code>main.py</code>, check the filename, and keep both CSVs together.</li>
+    <li><strong>Missing package:</strong> install <code>requirements.txt</code> using the same Python interpreter you run.</li>
+    <li><strong>FX errors:</strong> use <code>--fx</code> only with the round's FX dataset and currency-based position limits.</li>
+  </ul>
+</section>

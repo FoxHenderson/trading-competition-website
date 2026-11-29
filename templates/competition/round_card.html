@@ -1,0 +1,7 @@
+<article class="card round-card">
+  <div class="section-heading"><span class="eyebrow">Round {{ '%02d'|format(round.number) }}</span><span class="badge {{ round.state }}">{{ round.state_label }}</span></div>
+  <h2 class="round-title"><a href="{{ url('rounds/' ~ round.slug ~ '/') }}">{% if round.hide_subtitle %}<span class="concealed-title" aria-hidden="true">The next challenge</span><span class="sr-only">{{ round.title }}: title to be revealed</span>{% else %}{{ round.subtitle or round.title }}{% endif %}</a></h2>
+  {% if round.state == 'unreleased' %}<p class="muted">The brief and datasets will be available when the organisers release this round.</p>{% else %}<p>{{ round.description|truncate(180) }}</p>{% endif %}
+  {% with show_dates=false %}{% include 'competition/includes/round_schedule.html' %}{% endwith %}
+  <a class="text-link" href="{{ url('rounds/' ~ round.slug ~ '/') }}">{% if round.state == 'unreleased' %}View status{% else %}View round{% endif %}</a>
+</article>
