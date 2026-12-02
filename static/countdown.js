@@ -31,12 +31,12 @@
       const card = timer.closest('.round-card');
       if (card) {
         card.classList.toggle('round-card-open', state === 'open');
-        const badge = card.querySelector('.badge');
-        if (badge) {
-          badge.textContent = { unreleased: 'Upcoming', open: 'Open', closed: 'Closed' }[state];
-          badge.classList.remove('unreleased', 'open', 'closed');
-          badge.classList.add(state);
-        }
+      }
+      const badge = (card || timer.closest('.page-heading'))?.querySelector('.badge');
+      if (badge) {
+        badge.textContent = { unreleased: 'Upcoming', open: 'Open', closed: 'Closed' }[state];
+        badge.classList.remove('unreleased', 'open', 'closed');
+        badge.classList.add(state);
       }
     }
   }

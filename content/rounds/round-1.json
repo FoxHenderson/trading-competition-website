@@ -2,10 +2,68 @@
   "title": "Round 1",
   "subtitle": "Market Making",
   "slug": "round-1",
-  "description": "The organisers are preparing this round. The strategy requirements, datasets, and scoring rules will be published here before it opens.",
-  "state": "unreleased",
+  "description": "Explore two assets, one stable and one taking a slow random walk, and see whether market making can capture the spread while you keep your inventory in check.",
+  "state": "open",
   "opens_at": "2026-12-02T18:00:00+00:00",
   "deadline": "2026-12-04T17:00:00+00:00",
-  "datasets": [],
-  "faqs": []
+  "datasets": [
+    {
+      "title": "Market data",
+      "file": "Round_1.csv"
+    },
+    {
+      "title": "Bot orders",
+      "file": "Round_1_bots.csv"
+    }
+  ],
+  "dataset_note": "Place the below files together in the simulator's Data folder and keep their filenames as they are.",
+  "faqs": [
+    {
+      "question": "How do I set up the simulator?",
+      "answer": "Download the simulator from the setup guide below and extract it, then install Python 3.11. Open a terminal in the folder containing main.py. On Windows, run the commands below to create a virtual environment and install the packages. The guide also has the macOS and Linux commands.",
+      "code": "py -3.11 -m venv .venv\n.\\.venv\\Scripts\\python.exe -m pip install -r requirements.txt",
+      "link_path": "documentation/#setup",
+      "link_label": "Open the simulator setup guide"
+    },
+    {
+      "question": "How do I run the Round 1 data?",
+      "answer": "Download both CSVs above and put them in the simulator's Data folder. Copy examplealgo.py to my_strategy.py, add your trading logic, then run the command below from the folder containing main.py.",
+      "code": ".\\.venv\\Scripts\\python.exe main.py --round \"Data/Round_1.csv\" --algo my_strategy.py",
+      "link_path": "documentation/#first-run",
+      "link_label": "More help with running a backtest"
+    },
+    {
+      "question": "How do I submit?",
+      "answer": "Put all your strategy code in one Python (.py) file, zip it, and email the ZIP to tsls95@durham.ac.uk before the deadline shown at the top of this page. Include your team name and mention Round 1 in the email.",
+      "link_path": "documentation/#submit",
+      "link_label": "Submission instructions and optional ZIP helper"
+    },
+    {
+      "question": "How are we scored?",
+      "answer": "Your strategy is run on a different test dataset with the same number of ticks and underlying methodology. Your score is your final profit and loss (PnL). That includes your cash and the value of any positions still open, marked at the final midpoint between the best bid and ask."
+    },
+    {
+      "question": "What is market making?",
+      "answer": "Market making means quoting a price you're willing to buy at and a higher price you're willing to sell at. The gap is the spread. For example, buying a unit at 99 and later selling it at 101 earns 2. The catch is that both trades might not happen: you could buy just before the price falls, or end up holding more than you want. In this round, try thinking about where to place your quotes and how to adjust them as your position changes.",
+      "link_url": "https://en.wikipedia.org/wiki/Market_maker",
+      "link_label": "Read more about market making on Wikipedia"
+    },
+    {
+      "question": "How do the order book and my orders work?",
+      "answer": "At each tick, Trader.run(self, state) receives the current market. For each product, state.orderbook[product][\"BUY\"] and [\"SELL\"] are dictionaries of prices and available quantities. The highest bid is the best price someone will pay; the lowest ask is the cheapest offer to sell.\n\nReturn a flat list of Order(product, price, quantity) objects. Positive quantities buy and negative quantities sell; prices must be positive integers and quantities must be nonzero integers. A buy priced at or above an available ask can fill immediately, and a sell at or below an available bid can do the same. Fills depend on the available volume and your position limit. The example below offers to buy one ANCHOR at 9999 and sell one at 10001; neither fill is guaranteed.",
+      "code": "from datamodel import Order\n\nclass Trader:\n    def run(self, state):\n        return [\n            Order(\"ANCHOR\", 9999, 1),\n            Order(\"ANCHOR\", 10001, -1),\n        ]",
+      "link_path": "documentation/#strategy",
+      "link_label": "Read the strategy interface guide"
+    },
+    {
+      "question": "What do the bots do, and do my quotes carry over?",
+      "answer": "Your strategy acts first, using the current order book. Any quantity that doesn't trade immediately can rest as a quote for the rest of that tick. The simulator then processes the orders in Round_1_bots.csv, which may trade with your quotes.\n\nThe book is refreshed on the next tick and your unfilled quotes don't carry over, so return the orders you want each time run is called. Your positions and the same Trader instance do carry over, which means you can store price history on self."
+    },
+    {
+      "question": "Why isn't my strategy trading?",
+      "answer": "First check that run returns a list of orders: returning [] means you're sitting that tick out. Then check the product names, prices and quantities, and make sure both CSVs are in the same folder. A quote can be valid and still get no fills if nobody trades at your price or there are orders ahead of you. Also check state.positions and state.pos_limit: fills are capped so your position stays within the limit for each asset.",
+      "link_path": "documentation/#troubleshooting",
+      "link_label": "Open troubleshooting"
+    }
+  ]
 }
