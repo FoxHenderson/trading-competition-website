@@ -17,7 +17,7 @@
       <nav aria-label="Main navigation">
         <a href="{{ url() }}#leaderboard">Leaderboard</a>
         <a href="{{ url('rounds/') }}">Rounds</a>
-        {% if current_round %}<a href="{{ url('rounds/' ~ current_round.slug ~ '/') }}">Current round</a>{% endif %}
+        <a href="{{ url('rounds/' ~ current_round.slug ~ '/' if current_round else 'rounds/') }}">Current round</a>
         <a href="{{ url('documentation/') }}">Documentation</a>
       </nav>
     </div>
