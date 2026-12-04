@@ -12,7 +12,7 @@
     <a href="{{ url() }}#leaderboard" {% if selected_round == 'overall' %}aria-current="page"{% endif %}>Overall</a>
     {% for round in leaderboard_rounds %}<a href="{{ url('leaderboards/' ~ round.slug ~ '/') }}#leaderboard" {% if selected_round == round.slug %}aria-current="page"{% endif %}>{{ round.title }}</a>{% endfor %}
   </nav>
-  {% if rows %}<p class="muted small-text">Higher scores rank first. Tied scores share a rank.</p>{% endif %}
+  {% if rows %}<p class="muted small-text">Higher PnL ranks first. Tied PnL values share a rank.</p>{% endif %}
   {% include 'competition/leaderboard_table.html' %}
 </section>
 {% endblock %}

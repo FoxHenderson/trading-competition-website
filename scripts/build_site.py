@@ -94,9 +94,15 @@ def linebreaks(value):
     return Markup('').join(Markup('<p>') + escape(p).replace('\n', Markup('<br>')) + Markup('</p>') for p in paragraphs if p)
 
 
+def usd(value):
+    amount = format(value, ',.2f')
+    return f'-${amount[1:]}' if amount.startswith('-') else f'${amount}'
+
+
 def template_environment(root=ROOT):
     env = Environment(loader=FileSystemLoader(root / 'templates'), autoescape=select_autoescape(['html']), undefined=StrictUndefined)
     env.filters['linebreaks'] = linebreaks
+    env.filters['usd'] = usd
     return env
 
 

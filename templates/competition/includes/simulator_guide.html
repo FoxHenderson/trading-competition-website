@@ -31,9 +31,11 @@ cd {{ simulator_repo_name }}</code></pre>
   <p>Copy <code>examplealgo.py</code> to <code>my_strategy.py</code>. Once data is released:</p>
   <pre><code>.\.venv\Scripts\python.exe main.py --round "Data/prices.csv" --algo my_strategy.py</code></pre>
   <p>The simulator prints final PnL and opens charts. Always pass <code>--round</code>; the default path points to an old data location.</p>
-  <details><summary>FX mode</summary>
-    <div class="prose"><p>Use FX mode only when the round specifically mentions it, otherwise it will not work. Start from <code>examplefxalgo.py</code> and add <code>--fx</code>:</p>
-    <pre><code>.\.venv\Scripts\python.exe main.py --round "Data/prices.csv" --algo my_strategy.py --fx</code></pre></div>
+  <details id="fx-mode"><summary>FX mode (required for Round 2)</summary>
+    <div class="prose"><p><strong>Round 2 requires <code>--fx</code> on every backtest.</strong> Use the latest simulator, copy <code>examplefxalgo.py</code> to <code>my_strategy.py</code>, and keep <code>Round_2.csv</code> beside <code>Round_2_bots.csv</code> in <code>Data/</code>:</p>
+    <pre><code>.\.venv\Scripts\python.exe main.py --round "Data/Round_2.csv" --algo my_strategy.py --fx</code></pre>
+    <p>FX mode tracks shared USD, GBP, EUR and JPY balances. Prices are integer ticks scaled by 10,000; order quantities are whole lots of 100,000 base-currency units. Positions and limits use currency symbols, while order books use pair symbols. PnL is the portfolio's total value in USD.</p>
+    <p>Read the <a href="{{ url('rounds/round-2/') }}">Round 2 FAQs</a> for order examples, currency limits and scoring. Only use <code>--fx</code> for FX rounds.</p></div>
   </details>
 </section>
 <section class="card" id="strategy">

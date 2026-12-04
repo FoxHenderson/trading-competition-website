@@ -3,7 +3,7 @@
   "subtitle": "Market Making",
   "slug": "round-1",
   "description": "Explore two assets, one stable and one taking a slow random walk, and see whether market making can capture the spread while you keep your inventory in check.",
-  "state": "open",
+  "state": "closed",
   "opens_at": "2026-12-02T18:00:00+00:00",
   "deadline": "2026-12-04T17:00:00+00:00",
   "datasets": [

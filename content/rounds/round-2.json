@@ -1,11 +1,75 @@
 {
   "title": "Round 2",
-  "hide_subtitle": true,
+  "subtitle": "Foreign Exchange",
   "slug": "round-2",
-  "description": "The organisers are preparing this round. The strategy requirements, datasets, and scoring rules will be published here before it opens.",
-  "state": "unreleased",
+  "description": "Try your hand at trading four currencies in the foreign exchange market: USD, GBP, EUR and JPY. Explore how exchange rates evolve and interact, identify potential mispricings across currency pairs, and see whether you can exploit arbitrage opportunities while keeping your currency exposure in check.",
+  "state": "open",
   "opens_at": "2026-12-04T17:00:00+00:00",
   "deadline": "2026-12-06T17:00:00+00:00",
-  "datasets": [],
-  "faqs": []
+  "datasets": [
+    {
+      "title": "Market data",
+      "file": "Round_2.csv"
+    },
+    {
+      "title": "Bot orders",
+      "file": "Round_2_bots.csv"
+    }
+  ],
+  "dataset_note": "Place the below files together in the simulator's Data folder and keep their filenames as they are. Round 2 requires FX mode: include --fx every time you run a backtest.",
+  "faqs": [
+    {
+      "question": "How do I set up the simulator?",
+      "answer": "Download the latest simulator from the setup guide below and extract it, then install Python 3.11. Open a terminal in the folder containing main.py. On Windows, run the commands below to create a virtual environment and install the packages. The guide also has the macOS and Linux commands. If you already have a copy from Round 1, update it so it includes FX support and examplefxalgo.py.",
+      "code": "py -3.11 -m venv .venv\n.\\.venv\\Scripts\\python.exe -m pip install -r requirements.txt",
+      "link_path": "documentation/#setup",
+      "link_label": "Open the simulator setup guide"
+    },
+    {
+      "question": "How do I run the Round 2 data? Is FX mode required?",
+      "answer": "Yes. FX mode is required for Round 2. Download both CSVs above and put them in the simulator's Data folder. Copy examplefxalgo.py to my_strategy.py, add your trading logic, then run the command below from the folder containing main.py. Always include --fx: without it, the simulator uses ordinary asset positions and cash accounting instead of the currency balances, lot sizes and USD PnL used to score this round.\n\nOn macOS/Linux, replace .\\.venv\\Scripts\\python.exe with .venv/bin/python.",
+      "code": ".\\.venv\\Scripts\\python.exe main.py --round \"Data/Round_2.csv\" --algo my_strategy.py --fx",
+      "link_path": "documentation/#fx-mode",
+      "link_label": "Read the FX setup instructions"
+    },
+    {
+      "question": "How does FX mode work?",
+      "answer": "You trade six currency pairs: EUR_USD, GBP_USD, USD_JPY, EUR_GBP, EUR_JPY and GBP_JPY. In each pair, the first currency is the base currency and the second is the quote currency. Buying EUR_USD receives EUR and pays USD; selling it gives up EUR and receives USD.\n\nYour portfolio tracks four shared currency balances: USD, GBP, EUR and JPY. They all start at zero. A trade changes both currencies in the pair, and trades across different pairs affect the same balances. Negative balances represent borrowing; the simulator has no funding constraints or interest charges.\n\nThe strategy interface is still Trader.run(self, state), returning a flat list of Order objects. Order books use pair symbols, but state.positions and state.pos_limit use currency symbols. For example, read state.orderbook[\"EUR_USD\"] for prices and state.positions[\"EUR\"] for your net EUR balance."
+    },
+    {
+      "question": "How do I submit?",
+      "answer": "Put all your strategy code in one Python (.py) file, zip it, and email the ZIP to tsls95@durham.ac.uk before the deadline shown at the top of this page. Include your team name and mention Round 2 in the email. Test your strategy with --fx before submitting; Round 2 is scored in FX mode.",
+      "link_path": "documentation/#submit",
+      "link_label": "Submission instructions and optional ZIP helper"
+    },
+    {
+      "question": "How are we scored?",
+      "answer": "Your strategy is run in FX mode on a different test dataset designed using the same underlying methodology. Your score is your final profit and loss (PnL) in actual USD. Because all balances start at zero, this is the final USD value of your entire portfolio.\n\nPnL (USD) = USD + EUR × EUR_USD + GBP × GBP_USD + JPY ÷ USD_JPY.\n\nHere, USD, EUR, GBP and JPY are your currency balances, and the rates are the final midpoints of the respective USD-pair order books, divided by 10,000 to convert price ticks into exchange rates. Remaining non-USD balances are valued at those midpoints, not actually liquidated. The USD balance is counted once."
+    },
+    {
+      "question": "What is FX arbitrage?",
+      "answer": "FX arbitrage means looking for inconsistent exchange rates across pairs. For example, if EUR_USD is 1.10 and USD_JPY is 150, they imply a EUR_JPY rate of 165. A different direct EUR_JPY rate may suggest an opportunity to exchange currencies through a cheaper route.\n\nCompare the prices you can actually trade at: you buy at asks and sell at bids, so a difference between midpoints alone does not guarantee a profit. Also account for available volume, whole-lot sizes and currency limits. Orders are processed individually, so one leg can fill while another does not, leaving you with currency exposure."
+    },
+    {
+      "question": "How do prices, lots and my orders work?",
+      "answer": "At each tick, state.orderbook[pair][\"BUY\"] and [\"SELL\"] are dictionaries of integer price ticks and available lots. The highest bid is the best buying price; the lowest ask is the cheapest selling price. Prices are scaled by 10,000 for every pair: 11000 on EUR_USD means 1.1000 USD per EUR, while 1500000 on USD_JPY means 150 JPY per USD.\n\nOrder quantities and order-book volumes are whole lots. One lot is 100,000 units of the pair's base currency. Return a flat list of Order(pair, price, quantity) objects with positive integer prices and nonzero integer quantities. Positive quantities buy the base currency; negative quantities sell it. A buy at or above an available ask can fill immediately, and a sell at or below an available bid can do the same.\n\nThe example below offers to buy one lot of EUR_USD at 11000. If it fills at that price, your EUR balance increases by 100,000 and your USD balance decreases by 110,000. A fill is not guaranteed. The scaling values are also available as state.price_scale and state.lot_size, and state.currency_pairs maps each pair to its base and quote currencies.",
+      "code": "from datamodel import Order\n\nclass Trader:\n    def run(self, state):\n        return [Order(\"EUR_USD\", 11000, 1)]",
+      "link_path": "documentation/#strategy",
+      "link_label": "Read the strategy interface guide"
+    },
+    {
+      "question": "How do I keep my currency exposure within the limits?",
+      "answer": "Use state.positions[currency] to track each net balance in actual currency units, not lots. These balances are Decimal values. state.pos_limit[currency] gives the limit: each currency must stay between -1,000,000,000 and +1,000,000,000 units.\n\nLimits are shared across all pairs. For example, trading EUR_USD and EUR_JPY both changes your EUR exposure. The simulator checks both currencies at each execution price, for immediate trades and bot fills, and reduces fills to whole lots if either currency would exceed its limit. A limit of one billion JPY is a different amount of risk from one billion USD, so consider the USD value of your balances as well as the raw limits."
+    },
+    {
+      "question": "What do the bots do, and do my quotes carry over?",
+      "answer": "Your strategy acts first, using the current order book. Any quantity that doesn't trade immediately can rest as a quote for the rest of that tick. The simulator then processes the orders in Round_2_bots.csv, which may trade with your quotes. These fills also update both currency balances and respect the shared currency limits.\n\nThe book is refreshed on the next tick and your unfilled quotes don't carry over, so return the orders you want each time run is called. Your currency balances and the same Trader instance do carry over, which means you can store price history on self."
+    },
+    {
+      "question": "Why isn't my strategy trading, or why do I get FX errors?",
+      "answer": "First check that you are using the latest simulator and running with --fx, and that Round_2.csv and Round_2_bots.csv are together in the Data folder. An unrecognised --fx option means your simulator needs updating.\n\nCheck that run returns a list of orders: returning [] means you're sitting that tick out. Use the exact pair names, positive integer price ticks and nonzero whole-lot quantities. Read positions and limits by currency, such as state.positions[\"EUR\"], rather than by pair.\n\nA quote can be valid and still get no fills if nobody trades at your price or there are orders ahead of you. Fills also depend on available lots and the remaining capacity in both currencies, so inspect state.positions and state.pos_limit.",
+      "link_path": "documentation/#troubleshooting",
+      "link_label": "Open troubleshooting"
+    }
+  ]
 }

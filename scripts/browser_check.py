@@ -61,7 +61,7 @@ def main():
                 page.get_by_role('navigation', name='Main navigation').get_by_role('link', name='Leaderboard', exact=True).click()
                 page.get_by_role('navigation', name='Leaderboard standings').get_by_role('link', name='Round 1', exact=True).click()
                 assert page.locator('h2').inner_text() == 'Round 1 leaderboard'
-                assert page.locator('.score').first.inner_text() == '30.0000000001'
+                assert page.locator('.score').first.inner_text() == '$30.00'
                 page.get_by_role('link', name='Current round', exact=True).click()
                 assert page.url == site + '/rounds/round-1/'
                 page.get_by_text('Which data?', exact=True).click()
@@ -90,7 +90,7 @@ def main():
                 assert page.locator('.page-heading').count() == 0
                 assert page.locator('time').count() == 0
                 assert page.locator('.round-title').first.inner_text() == 'Market Making'
-                assert page.locator('.concealed-title').count() == 3
+                assert page.locator('.concealed-title').count() == 2
                 assert page.locator('.concealed-title').first.evaluate('(el) => getComputedStyle(el).filter') == 'blur(6px)'
                 assert page.locator('.round-countdown:visible').count() == 0
                 page.goto(base + '/rounds/round-1/')
@@ -111,7 +111,7 @@ def main():
                 timers.on('pageerror', lambda error: errors.append(str(error)))
                 timers.on('response', lambda response: errors.append(f'{response.status} {response.url}') if response.status >= 400 else None)
                 timers.goto(base + '/rounds/')
-                assert timers.locator('.round-countdown').first.inner_text() == 'Opens in 3d 6h 00m 00s'
+                assert timers.locator('.round-countdown').first.inner_text() == 'Round ended'
                 assert timers.locator('.round-countdown').last.inner_text() == 'Opens in 9d 5h 00m 00s'
                 assert timers.locator('.round-card-open').count() == 0
                 for width in (1440, 390):
@@ -119,12 +119,12 @@ def main():
                     assert timers.locator('body').evaluate('(el) => el.scrollWidth <= window.innerWidth')
                     timers.screenshot(path=str(screenshots / f'static-rounds-{width}.png'), full_page=True)
                 # Advance the clock and let the actual interval update the display.
-                timers.evaluate("window.testClock = Date.parse('2026-12-02T17:59:59Z')")
-                timers.wait_for_function("document.querySelector('.round-countdown').textContent === 'Opens in 0h 00m 01s'")
+                timers.evaluate("window.testClock = Date.parse('2026-12-04T16:59:59Z')")
+                timers.wait_for_function("document.querySelectorAll('.round-countdown')[1].textContent === 'Opens in 0h 00m 01s'")
                 timers.evaluate("window.testClock += 1000; document.dispatchEvent(new Event('visibilitychange'))")
-                assert timers.locator('.round-countdown').first.inner_text() == 'Closes in 1d 23h 00m 00s'
+                assert timers.locator('.round-countdown').nth(1).inner_text() == 'Closes in 2d 0h 00m 00s'
                 assert timers.locator('.round-card-open').count() == 1
-                assert timers.locator('.round-card-open .round-title').inner_text() == 'Market Making'
+                assert timers.locator('.round-card-open .round-title').inner_text() == 'Foreign Exchange'
                 assert timers.locator('.round-card-open .badge').inner_text() == 'Open'
                 assert timers.locator('.round-card-open .badge').evaluate('(el) => getComputedStyle(el).color') == 'rgb(255, 255, 255)'
                 assert timers.locator('.round-card-open').evaluate('(el) => getComputedStyle(el).backgroundColor') == 'rgb(21, 45, 80)'
@@ -133,18 +133,18 @@ def main():
                     timers.set_viewport_size({'width': width, 'height': 900})
                     assert timers.locator('body').evaluate('(el) => el.scrollWidth <= window.innerWidth')
                     timers.screenshot(path=str(screenshots / f'static-rounds-open-{width}.png'), full_page=True)
-                timers.evaluate("window.testClock = Date.parse('2026-12-04T16:59:59Z'); document.dispatchEvent(new Event('visibilitychange'))")
-                assert timers.locator('.round-countdown').first.inner_text() == 'Closes in 0h 00m 01s'
-                assert timers.locator('.round-countdown').nth(1).inner_text() == 'Opens in 0h 00m 01s'
+                timers.evaluate("window.testClock = Date.parse('2026-12-06T16:59:59Z'); document.dispatchEvent(new Event('visibilitychange'))")
+                assert timers.locator('.round-countdown').nth(1).inner_text() == 'Closes in 0h 00m 01s'
+                assert timers.locator('.round-countdown').nth(2).inner_text() == 'Opens in 0h 00m 01s'
                 timers.evaluate("window.testClock += 1000; document.dispatchEvent(new Event('visibilitychange'))")
-                assert timers.locator('.round-countdown').first.inner_text() == 'Round ended'
-                assert timers.locator('.round-countdown').nth(1).inner_text() == 'Closes in 2d 0h 00m 00s'
+                assert timers.locator('.round-countdown').nth(1).inner_text() == 'Round ended'
+                assert timers.locator('.round-countdown').nth(2).inner_text() == 'Closes in 2d 0h 00m 00s'
                 assert timers.locator('.round-card-open').count() == 1
-                assert timers.locator('.round-card').nth(1).evaluate("(el) => el.classList.contains('round-card-open')")
-                timers.goto(base + '/rounds/round-1/')
-                assert timers.locator('.round-countdown').inner_text() == 'Opens in 3d 6h 00m 00s'
-                timers.evaluate("window.testClock = Date.parse('2026-12-02T18:00:00Z'); document.dispatchEvent(new Event('visibilitychange'))")
-                assert timers.locator('.round-countdown').inner_text() == 'Closes in 1d 23h 00m 00s'
+                assert timers.locator('.round-card').nth(2).evaluate("(el) => el.classList.contains('round-card-open')")
+                timers.goto(base + '/rounds/round-2/')
+                assert timers.locator('.round-countdown').inner_text() == 'Opens in 5d 5h 00m 00s'
+                timers.evaluate("window.testClock = Date.parse('2026-12-04T17:00:00Z'); document.dispatchEvent(new Event('visibilitychange'))")
+                assert timers.locator('.round-countdown').inner_text() == 'Closes in 2d 0h 00m 00s'
                 timers.goto(base + '/rounds/')
                 timers.evaluate("window.testClock = Date.parse('2026-12-10T17:00:00Z'); document.dispatchEvent(new Event('visibilitychange'))")
                 assert timers.locator('.round-countdown').all_text_contents() == ['Round ended'] * 4

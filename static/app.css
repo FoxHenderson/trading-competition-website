@@ -81,6 +81,7 @@ th { font-size: .8125rem; font-weight: 700; letter-spacing: .05em; text-transfor
 th, td { padding: 15px 16px; border-bottom: 1px solid var(--border); }
 td { font-size: .875rem; }
 tbody tr:last-child td { border-bottom: 0; }
+.leaderboard-first > td { background-color: rgba(232, 184, 45, .22); border-bottom-color: rgba(189, 145, 31, .30); }
 .number { text-align: right; }
 .score { font-variant-numeric: tabular-nums; font-family: ui-monospace, Consolas, monospace; font-weight: 650; }
 .team-name { font-weight: 650; }

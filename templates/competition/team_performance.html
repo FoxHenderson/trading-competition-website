@@ -2,15 +2,15 @@
 {% block title %}{{ team_name }} · Team performance · {{ site_settings.title }}{% endblock %}
 {% block content %}
 <a class="back" href="{{ url() }}#leaderboard">Leaderboard</a>
-<div class="page-heading"><p class="eyebrow">Team performance</p><h1 class="break">{{ team_name }}</h1><p>Profit and loss (PnL) and positions from the published results.</p></div>
+<div class="page-heading"><p class="eyebrow">Team performance</p><h1 class="break">{{ team_name }}</h1></div>
 <div class="performance-summary">
-  <section class="card performance-stat"><h2>Overall PnL</h2>{% if overall.row %}<strong class="performance-value score">{{ overall.row.score }}</strong>{% else %}<strong class="performance-value" aria-label="Not available">—</strong><p class="muted">{{ overall.status }}</p>{% endif %}</section>
+  <section class="card performance-stat"><h2>Overall PnL</h2>{% if overall.row %}<strong class="performance-value score">{{ overall.row.value|usd }}</strong>{% else %}<strong class="performance-value" aria-label="Not available">—</strong><p class="muted">{{ overall.status }}</p>{% endif %}</section>
   <section class="card performance-stat"><h2>Overall position</h2>{% if overall.row %}<strong class="performance-value">{% if overall.tied %}<span class="joint-rank">Joint </span>{% endif %}#{{ overall.row.rank }}</strong><p class="muted small-text">of {{ overall.ranked_teams }} ranked teams</p>{% else %}<strong class="performance-value" aria-label="Not ranked">—</strong><p class="muted">{{ overall.status }}</p>{% endif %}</section>
   <section class="card performance-stat"><h2>Rounds with results</h2><strong class="performance-value">{{ scored_round_count }} <span class="performance-total">/ {{ round_results|length }}</span></strong><p class="muted small-text">Published results for this team</p></section>
 </div>
-<section class="card"><h2>Round-by-round performance</h2><p class="muted">Overall PnL is published separately.</p>
+<section class="card"><h2>Round-by-round performance</h2>
   <div class="table-wrap" role="region" aria-label="Round-by-round performance" tabindex="0"><table class="performance-table"><thead><tr><th scope="col">Round</th><th scope="col" class="number">PnL</th><th scope="col" class="number">Position</th></tr></thead><tbody>
-    {% for item in round_results %}<tr><th scope="row"><a href="{{ url('rounds/' ~ item.round.slug ~ '/') }}">{{ item.round.title }}</a><span class="result-status">{{ item.standing.status }}</span></th>{% if item.standing.row %}<td class="number score">{{ item.standing.row.score }}</td><td class="number">{% if item.standing.tied %}Joint {% endif %}<strong>#{{ item.standing.row.rank }}</strong><span class="result-status">of {{ item.standing.ranked_teams }}</span></td>{% else %}<td class="number muted" aria-label="PnL not available">—</td><td class="number muted" aria-label="Position not available">—</td>{% endif %}</tr>{% else %}<tr><td colspan="3" class="empty">No rounds have been announced yet.</td></tr>{% endfor %}
+    {% for item in round_results %}<tr><th scope="row"><a href="{{ url('rounds/' ~ item.round.slug ~ '/') }}">{{ item.round.title }}</a><span class="result-status">{{ item.standing.status }}</span></th>{% if item.standing.row %}<td class="number score">{{ item.standing.row.value|usd }}</td><td class="number">{% if item.standing.tied %}Joint {% endif %}<strong>#{{ item.standing.row.rank }}</strong><span class="result-status">of {{ item.standing.ranked_teams }}</span></td>{% else %}<td class="number muted" aria-label="PnL not available">—</td><td class="number muted" aria-label="Position not available">—</td>{% endif %}</tr>{% else %}<tr><td colspan="3" class="empty">No rounds have been announced yet.</td></tr>{% endfor %}
   </tbody></table></div>
 </section>
 {% endblock %}
