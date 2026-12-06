@@ -3,7 +3,7 @@
   "subtitle": "Foreign Exchange",
   "slug": "round-2",
   "description": "Try your hand at trading four currencies in the foreign exchange market: USD, GBP, EUR and JPY. Explore how exchange rates evolve and interact, identify potential mispricings across currency pairs, and see whether you can exploit arbitrage opportunities while keeping your currency exposure in check.",
-  "state": "open",
+  "state": "closed",
   "opens_at": "2026-12-04T17:00:00+00:00",
   "deadline": "2026-12-06T17:00:00+00:00",
   "datasets": [

@@ -1,11 +1,21 @@
 {
   "title": "Round 3",
-  "hide_subtitle": true,
+  "subtitle": "ETF Arbitrage",
   "slug": "round-3",
-  "description": "The organisers are preparing this round. The strategy requirements, datasets, and scoring rules will be published here before it opens.",
-  "state": "unreleased",
+  "description": "Trade GOOG, NVDA and ANT alongside two ETFs: ETF_AI_TRIO holds one unit of each stock, while ETF_NVDA_PLUS holds one GOOG, two NVDA and one ANT. Explore pricing differences between the ETFs and their baskets, and adapt when individual stocks temporarily close while the ETFs keep trading.",
+  "state": "open",
   "opens_at": "2026-12-06T17:00:00+00:00",
   "deadline": "2026-12-08T17:00:00+00:00",
-  "datasets": [],
+  "datasets": [
+    {
+      "title": "Market data",
+      "file": "Round_3.csv"
+    },
+    {
+      "title": "Bot orders",
+      "file": "Round_3_bots.csv"
+    }
+  ],
+  "dataset_note": "Place the below files together in the simulator's Data folder and keep their filenames as they are.",
   "faqs": []
 }
