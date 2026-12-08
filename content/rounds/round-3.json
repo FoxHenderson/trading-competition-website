@@ -3,7 +3,7 @@
   "subtitle": "ETF Arbitrage",
   "slug": "round-3",
   "description": "Trade GOOG, NVDA and ANT alongside two ETFs: ETF_AI_TRIO holds one unit of each stock, while ETF_NVDA_PLUS holds one GOOG, two NVDA and one ANT. Explore pricing differences between the ETFs and their baskets, and adapt when individual stocks temporarily close while the ETFs keep trading.",
-  "state": "open",
+  "state": "closed",
   "opens_at": "2026-12-06T17:00:00+00:00",
   "deadline": "2026-12-08T17:00:00+00:00",
   "datasets": [

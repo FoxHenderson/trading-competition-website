@@ -3,7 +3,8 @@
 {% block content %}
 <section class="hero">
   <div class="hero-content"><h1>{{ site_settings.title }}</h1><div class="prose intro">{{ site_settings.description|linebreaks }}</div>
-  <div class="actions">{% if current_round %}<a class="button" href="{{ url('rounds/' ~ current_round.slug ~ '/') }}">View current round</a>{% else %}<a class="button" href="{{ url('rounds/') }}">Explore the rounds</a>{% endif %}<a class="button secondary" href="{{ url('documentation/') }}">Get started</a></div></div>
+  {% if current_round %}<p class="current-round"><strong>Current round: {{ current_round.title }}{% if current_round.subtitle and not current_round.hide_subtitle %} · {{ current_round.subtitle }}{% endif %}</strong></p>{% endif %}
+  <div class="actions">{% if current_round %}<a class="button" href="{{ url('rounds/' ~ current_round.slug ~ '/') }}">View {{ current_round.title }}</a>{% else %}<a class="button" href="{{ url('rounds/') }}">Explore the rounds</a>{% endif %}<a class="button secondary" href="{{ url('documentation/') }}">Get started</a></div></div>
   <div class="sponsor"><span>Sponsored by</span><div class="sponsor-logo"><img src="{{ url('static/images/jane-street-logo.svg') }}" alt="Jane Street" width="314" height="87"></div></div>
 </section>
 <section class="card" id="leaderboard">

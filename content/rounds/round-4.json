@@ -1,11 +1,64 @@
 {
   "title": "Round 4",
-  "hide_subtitle": true,
+  "subtitle": "Prediction Markets",
   "slug": "round-4",
-  "description": "The organisers are preparing this round. The strategy requirements, datasets, and scoring rules will be published here before it opens.",
-  "state": "unreleased",
+  "description": "Trade BTC_SPOT alongside rolling UP contracts inspired by Polymarket's five-minute up/down markets. Each contract's opening BTC reference price is provided as its strike. At expiry, it pays 100 per unit if BTC's final midpoint, calculated as (best bid + best ask) / 2 at that timestamp, is strictly above the strike, and 0 otherwise, including a tie. In this dataset, a new contract opens every 500 ticks. Explore how contract prices respond to BTC moves and time remaining, and manage your exposure as each expiry approaches.",
+  "state": "open",
   "opens_at": "2026-12-08T17:00:00+00:00",
   "deadline": "2026-12-10T17:00:00+00:00",
-  "datasets": [],
-  "faqs": []
+  "datasets": [
+    {
+      "title": "Market data",
+      "file": "Round_4.csv"
+    },
+    {
+      "title": "Bot orders",
+      "file": "Round_4_bots.csv"
+    }
+  ],
+  "dataset_note": "Keep both files together in the simulator's Data folder without changing their filenames. Round 4 has an 80-unit per-product limit.",
+  "faqs": [
+    {
+      "question": "What are the UP contracts, and how do they work?",
+      "answer": "You can trade BTC_SPOT and ten sequential binary UP contracts, named option_001 through option_010. An UP contract is a cash-or-nothing claim: it pays 100 per unit if BTC's midpoint at its expiry is strictly above its opening reference price, called the strike. Otherwise it pays 0, including when BTC finishes exactly at the strike. You do not receive BTC when an option settles.\n\nBefore expiry, you can buy or sell the active contract at available order-book prices. A price of 60 means paying 60 per unit for a possible payout of 100; price divided by 100 is a useful way to interpret the market's implied chance of an UP outcome, not a guaranteed probability. You can close a position before expiry if there is liquidity."
+    },
+    {
+      "question": "Where do I find the opening reference price?",
+      "answer": "Read the strike column in Round_4.csv for the contract. At opening, the strike is set to BTC_SPOT's midpoint: (best bid + best ask) / 2. That strike stays fixed throughout the contract's life even as BTC moves. The expiry_timestamp column gives its expiry.\n\nYour strategy receives the same terms through state.market_info[product], as shown below. Future contracts' strikes and expiries are blank in the CSV and absent from the strategy's market_info until those contracts open. Check that a product is present before accessing its terms.",
+      "code": "terms = state.market_info.get(product)\nif terms is not None:\n    strike = state.market_info[product][\"strike\"]\n    expiry = state.market_info[product][\"expiry_timestamp\"]"
+    },
+    {
+      "question": "How is the final price calculated, and what happens at expiry?",
+      "answer": "The BTC price used for settlement is the BTC_SPOT order-book midpoint at that contract's exact expiry timestamp: (highest bid + lowest ask) / 2. It is not the option's last traded price or an average over the contract's lifetime. Compare this final BTC midpoint with the contract's fixed strike: strictly above pays 100 per unit; equal to or below pays 0.\n\nFor example, option_001 opens with a strike of 60,000 and expires at timestamp 50,000. In the sample data, BTC's midpoint at that timestamp is 60,107, so the contract pays 100 per unit.\n\nThe simulator settles before accepting new orders at the expiry snapshot. It adds position multiplied by payout to your cash and clears that option position. A negative position therefore owes the payout when the contract finishes UP. The expired contract can no longer be traded."
+    },
+    {
+      "question": "How often do the contracts reset?",
+      "answer": "A new contract opens every 500 ticks. CSV timestamps increase by 100 per tick, so a 50,000 timestamp difference spans 500 ticks.\n\noption_001 opens at timestamp 100 and expires at 50,000. On the next tick, at 50,100, option_002 opens with a fresh strike equal to the current BTC midpoint. This continues through option_010, which settles at the sample's final timestamp, 499,900.\n\nOnly one option contract is active at a time. Your cash and BTC position carry over; the expired option is cash-settled and the next contract is a separate product with its own position."
+    },
+    {
+      "question": "How do buying, selling and PnL work?",
+      "answer": "Buying one contract for 60 costs 60. If you hold it to expiry, its net PnL is +40 when it pays 100, or -60 when it pays 0. Selling one contract short for 60 receives 60; its net PnL is -40 if it pays 100, or +60 if it pays 0. These examples assume a fill at 60 and no other trades.\n\nYour score is final portfolio PnL on an unseen test dataset built using the same methodology. Option cash settlements are included in cash. Any remaining BTC_SPOT position is valued at the final BTC midpoint. All ten options must have reached expiry for the run to be complete. There are no trading fees in this round."
+    },
+    {
+      "question": "Which files and position limits do I need?",
+      "answer": "Download Round_4.csv and Round_4_bots.csv above and keep both files together in the simulator's Data folder without changing their filenames.\n\nThe limit is 80 units long or short per product, including BTC_SPOT and each option: positions must stay between -80 and +80. Use state.positions[product] and state.pos_limit[product] to track your exposure."
+    },
+    {
+      "question": "How do I find the active contract and place orders?",
+      "answer": "Keep the usual Trader.run(self, state) interface and return a flat list of Order(product, price, quantity) objects. Positive quantities buy and negative quantities sell. Use positive integer prices and nonzero integer quantities; an option's order price cannot exceed its payout of 100.\n\nInactive contracts have empty order books. Look for an option with both bids and asks, then check its terms and that state.timestamp is before its expiry. Do not send orders for contracts that have not opened or have already expired. Use state.positions and state.pos_limit to track your exposure.\n\nThe example below identifies the active option and reads its terms; it does not place trades.",
+      "code": "active_options = [\n    product for product in state.products\n    if product.startswith(\"option_\")\n    and state.orderbook[product][\"BUY\"]\n    and state.orderbook[product][\"SELL\"]\n    and product in state.market_info\n    and state.timestamp < state.market_info[product][\"expiry_timestamp\"]\n]\nif active_options:\n    product = active_options[0]\n    strike = state.market_info[product][\"strike\"]\n    expiry = state.market_info[product][\"expiry_timestamp\"]\n    ticks_left = (expiry - state.timestamp) // 100",
+      "link_path": "documentation/#strategy",
+      "link_label": "Read the strategy interface guide"
+    },
+    {
+      "question": "What do the bots do, and what market history can I use?",
+      "answer": "Your strategy acts first on the current order book, then incoming bot orders may trade with your resting quotes. Fills depend on actual available volume, queue priority and your position limits. Unfilled quotes expire before the next snapshot, so return any orders you still want on each call.\n\nstate.recent_trades contains bot executions from the preceding replay tick, not future orders. Keep history on self if you want a longer window. The first tick has no recent trades. A burst of buying or selling does not guarantee the expiry outcome. Strategies should use the current State and previously observed data, not read ahead in either CSV."
+    },
+    {
+      "question": "How do I submit?",
+      "answer": "Put all your strategy code in one Python (.py) file, zip it, and email the ZIP to tsls95@durham.ac.uk before the deadline shown above. Include your team name and mention Round 4. Test a complete run with PM settlement and the correct position limits before submitting.",
+      "link_path": "documentation/#submit",
+      "link_label": "Submission instructions and optional ZIP helper"
+    }
+  ]
 }
