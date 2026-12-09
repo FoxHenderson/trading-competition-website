@@ -44,13 +44,6 @@
       "answer": "Download Round_4.csv and Round_4_bots.csv above and keep both files together in the simulator's Data folder without changing their filenames.\n\nThe limit is 80 units long or short per product, including BTC_SPOT and each option: positions must stay between -80 and +80. Use state.positions[product] and state.pos_limit[product] to track your exposure."
     },
     {
-      "question": "How do I find the active contract and place orders?",
-      "answer": "Keep the usual Trader.run(self, state) interface and return a flat list of Order(product, price, quantity) objects. Positive quantities buy and negative quantities sell. Use positive integer prices and nonzero integer quantities; an option's order price cannot exceed its payout of 100.\n\nInactive contracts have empty order books. Look for an option with both bids and asks, then check its terms and that state.timestamp is before its expiry. Do not send orders for contracts that have not opened or have already expired. Use state.positions and state.pos_limit to track your exposure.\n\nThe example below identifies the active option and reads its terms; it does not place trades.",
-      "code": "active_options = [\n    product for product in state.products\n    if product.startswith(\"option_\")\n    and state.orderbook[product][\"BUY\"]\n    and state.orderbook[product][\"SELL\"]\n    and product in state.market_info\n    and state.timestamp < state.market_info[product][\"expiry_timestamp\"]\n]\nif active_options:\n    product = active_options[0]\n    strike = state.market_info[product][\"strike\"]\n    expiry = state.market_info[product][\"expiry_timestamp\"]\n    ticks_left = (expiry - state.timestamp) // 100",
-      "link_path": "documentation/#strategy",
-      "link_label": "Read the strategy interface guide"
-    },
-    {
       "question": "What do the bots do, and what market history can I use?",
       "answer": "Your strategy acts first on the current order book, then incoming bot orders may trade with your resting quotes. Fills depend on actual available volume, queue priority and your position limits. Unfilled quotes expire before the next snapshot, so return any orders you still want on each call.\n\nstate.recent_trades contains bot executions from the preceding replay tick, not future orders. Keep history on self if you want a longer window. The first tick has no recent trades. A burst of buying or selling does not guarantee the expiry outcome. Strategies should use the current State and previously observed data, not read ahead in either CSV."
     },
