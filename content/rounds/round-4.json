@@ -3,7 +3,7 @@
   "subtitle": "Prediction Markets",
   "slug": "round-4",
   "description": "Trade BTC_SPOT alongside rolling UP contracts inspired by Polymarket's five-minute up/down markets. Each contract's opening BTC reference price is provided as its strike. At expiry, it pays 100 per unit if BTC's final midpoint, calculated as (best bid + best ask) / 2 at that timestamp, is strictly above the strike, and 0 otherwise, including a tie. In this dataset, a new contract opens every 500 ticks. Explore how contract prices respond to BTC moves and time remaining, and manage your exposure as each expiry approaches.",
-  "state": "open",
+  "state": "closed",
   "opens_at": "2026-12-08T17:00:00+00:00",
   "deadline": "2026-12-10T17:00:00+00:00",
   "datasets": [
